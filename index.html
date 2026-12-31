@@ -62,4 +62,24 @@ function answer(q){
 function submit(v){let q=(v??input.value).trim();if(!q)return;welcome.hidden=true;add(q,'user');let a=answer(q);add(a,'assistant');input.value='';fit();messages.scrollIntoView({behavior:'smooth',block:'end'});}
 send.addEventListener('click',()=>submit());input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
 document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>submit(b.dataset.q)));
-</script></body></html>
+</script><<script>
+const IADG_SERVER = "https://summer-field-d39fiadg-servidor.diegocaiooliveira2010.workers.dev/";
+
+async function perguntarIADG(mensagem) {
+  const resposta = await fetch(IADG_SERVER, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ message: mensagem })
+  });
+
+  const dados = await resposta.json();
+
+  if (!resposta.ok) {
+    throw new Error(dados.error || "Erro de conexão");
+  }
+
+  return dados.answer;
+}
+</script>/body></html>
