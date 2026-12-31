@@ -44,7 +44,7 @@ const input=document.getElementById('input'),send=document.getElementById('send'
 function fit(){send.disabled=!input.value.trim();input.style.height='auto';input.style.height=Math.min(input.scrollHeight,130)+'px'}
 input.addEventListener('input',fit);
 function add(text,who){let row=document.createElement('div');row.className='msg '+who;let av=document.createElement('div');av.className='avatar';av.textContent=who==='user'?'VOCÊ':'IADG';let b=document.createElement('div');b.className='bubble';b.textContent=text;row.append(av,b);messages.append(row);return b}
-function answer(q){
+function answer(q){m
  const s=q.toLowerCase();
  if(/^(oi|olá|ola|eai|e aí|bom dia|boa tarde|boa noite)\b/.test(s))return 'Olá! Que bom ter você por aqui. O que vamos criar hoje?';
  if(s.includes('quem é você')||s.includes('quem e voce'))return 'Eu sou a IADG, uma assistente em versão offline. Posso ajudar com ideias, textos e algumas tarefas simples. Ainda não sou uma IA completa conectada à internet.';
@@ -59,7 +59,26 @@ function answer(q){
  if(math){let a=Number(math[1].replace(',','.')),b=Number(math[3].replace(',','.')),op=math[2],r;if(op==='+')r=a+b;else if(op==='-')r=a-b;else if(op==='/'||op==='÷'){if(b===0)return 'Não é possível dividir por zero.';r=a/b}else if(op==='*'||op==='x'||op==='×')r=a*b;return 'O resultado é '+r+'.'}
  return 'Quero ajudar, mas esta versão funciona sem um modelo de IA e ainda tem respostas limitadas.\n\nTente pedir uma ideia de história, jogo, personagem ou projeto. Para responder perguntas variadas como o ChatGPT, a IADG precisará ser conectada a um serviço de IA pela internet.';
 }
-function submit(v){let q=(v??input.value).trim();if(!q)return;welcome.hidden=true;add(q,'user');let a=answer(q);add(a,'assistant');input.value='';fit();messages.scrollIntoView({behavior:'smooth',block:'end'});}
+async function submit(v){
+  let q=(v??input.value).trim();
+  if(!q)return;
+
+  welcome.hidden=true;
+  add(q,'user');
+  input.value='';
+  fit();
+
+  let resposta=add('Pensando...','assistant');
+
+  try{
+    let a=await perguntarIADG(q);
+    resposta.textContent=a||'Não recebi uma resposta.';
+  }catch(error){
+    resposta.textContent='Não consegui conectar ao servidor. Verifique a conexão e tente novamente.';
+  }
+
+  messages.scrollIntoView({behavior:'smooth',block:'end'});
+}
 send.addEventListener('click',()=>submit());input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
 document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>submit(b.dataset.q)));
 </script><script>
